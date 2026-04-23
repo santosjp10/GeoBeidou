@@ -2,239 +2,335 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>BeiDou Navigator - Geolocalização por Satélite</title>
-    <!-- Leaflet CSS e JS (Mapa interativo) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>BeiDou Navigator Mobile - GNSS em Tempo Real</title>
+    <!-- Leaflet CSS + JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Font Awesome para ícones -->
+    <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
+
         body {
-            background: #0a1a2f;
+            background: #071521;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
             color: #eef4ff;
-            padding: 16px;
-        }
-        .app-container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        h1 {
-            font-size: 1.7rem;
-            font-weight: 600;
+            height: 100vh;
             display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 8px;
-        }
-        h1 i {
-            color: #3b82f6;
-            font-size: 2rem;
-        }
-        .sub {
-            color: #9ab3d5;
-            margin-bottom: 24px;
-            border-left: 3px solid #3b82f6;
-            padding-left: 14px;
-            font-size: 0.9rem;
-        }
-        .dashboard {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        .map-panel {
-            flex: 2;
-            min-width: 280px;
-            background: #0f212e;
-            border-radius: 24px;
+            flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
-            border: 1px solid #2a4b6e;
         }
-        #map {
-            height: 450px;
-            width: 100%;
-            background: #1a2f3c;
+
+        /* Cabeçalho compacto para mobile */
+        .app-header {
+            padding: 14px 16px 8px 16px;
+            background: rgba(7, 21, 33, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #2a4b6e;
+            flex-shrink: 0;
         }
-        .info-panel {
-            flex: 1.2;
-            min-width: 280px;
-            background: rgba(18, 30, 45, 0.9);
-            backdrop-filter: blur(2px);
-            border-radius: 24px;
-            padding: 18px 20px;
-            border: 1px solid #2a4b6e;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        }
-        .section-title {
-            font-size: 1.3rem;
-            font-weight: 500;
-            border-bottom: 2px solid #3b82f6;
-            display: inline-block;
-            margin-bottom: 18px;
-            padding-right: 12px;
-        }
-        .coord-card {
-            background: #071a28;
-            border-radius: 20px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-        .coord-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .coord-label {
-            font-weight: 400;
-            color: #9cb8e0;
-        }
-        .coord-value {
+
+        h1 {
+            font-size: 1.35rem;
             font-weight: 600;
-            font-family: monospace;
-            font-size: 1rem;
-            background: #0b1f2e;
-            padding: 4px 12px;
-            border-radius: 40px;
-            letter-spacing: 0.5px;
-        }
-        .accuracy-badge {
-            color: #6ee7b7;
-        }
-        .beidou-status {
-            background: #071a28;
-            border-radius: 20px;
-            padding: 16px;
-            margin: 20px 0;
-            border-left: 4px solid #f5b042;
-        }
-        .sat-list {
-            max-height: 180px;
-            overflow-y: auto;
-            font-size: 0.85rem;
-            margin-top: 12px;
-            background: #0b1f2e;
-            border-radius: 16px;
-            padding: 8px 12px;
-        }
-        .sat-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 0;
-            border-bottom: 1px solid #1e3a4d;
-            font-family: monospace;
-        }
-        .prn-code {
-            color: #facc15;
-            font-weight: 600;
-        }
-        .snr {
-            color: #6ee7b7;
-        }
-        .btn-center {
-            background: #3b82f6;
-            border: none;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 40px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 8px;
-            width: 100%;
-            transition: 0.2s;
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 8px;
+            justify-content: space-between;
         }
-        .btn-center:hover {
-            background: #2563eb;
-            transform: scale(0.98);
+
+        h1 i.fa-satellite-dish {
+            color: #facc15;
+            font-size: 1.5rem;
         }
-        .footer-note {
-            font-size: 0.7rem;
-            text-align: center;
-            margin-top: 28px;
-            color: #6f8eae;
-            background: #071a28b3;
-            padding: 12px;
-            border-radius: 20px;
-        }
+
         .live-badge {
             background: #10b98130;
-            padding: 4px 12px;
-            border-radius: 30px;
-            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.65rem;
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            font-weight: normal;
         }
+
         .blink {
             animation: pulse 1.2s infinite;
         }
+
         @keyframes pulse {
             0% { opacity: 0.4; }
             100% { opacity: 1; }
         }
-        .value-highlight {
-            color: #facc15;
+
+        .sub-header {
+            font-size: 0.7rem;
+            color: #9ab3d5;
+            margin-top: 6px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
         }
-        ::-webkit-scrollbar {
-            width: 5px;
+
+        /* Sistema de Abas (mobile first) */
+        .tabs-container {
+            flex-shrink: 0;
+            display: flex;
+            background: #0a1a28;
+            border-bottom: 1px solid #1e3a4d;
+            padding: 0 12px;
+            gap: 8px;
         }
-        ::-webkit-scrollbar-track {
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #9ab3d5;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 12px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            letter-spacing: 0.3px;
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+        }
+
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Área de conteúdo das abas */
+        .tab-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-pane {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .tab-pane.active-pane {
+            opacity: 1;
+            visibility: visible;
+            position: relative;
+        }
+
+        /* Mapa ocupa toda a aba */
+        #map {
+            width: 100%;
+            height: 100%;
             background: #0f212e;
         }
-        ::-webkit-scrollbar-thumb {
+
+        /* Painel de dados (segunda aba) */
+        .data-pane {
+            padding: 16px;
+            background: #071521;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .coord-card {
+            background: #0a1a2a;
+            border-radius: 24px;
+            padding: 16px;
+            border: 1px solid #2a4b6e;
+        }
+
+        .coord-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .coord-label {
+            color: #9cb8e0;
+            font-weight: 400;
+        }
+
+        .coord-value {
+            font-family: monospace;
+            font-weight: 600;
+            background: #071a28;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+        }
+
+        .accuracy-badge {
+            color: #6ee7b7;
+        }
+
+        .beidou-status {
+            background: #0a1a2a;
+            border-radius: 24px;
+            padding: 16px;
+            border-left: 4px solid #f5b042;
+            margin: 4px 0;
+        }
+
+        .sat-list {
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            margin-top: 12px;
+            background: #071a28;
+            border-radius: 18px;
+            padding: 8px 12px;
+        }
+
+        .sat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #1e3a4d;
+            font-family: monospace;
+        }
+
+        .prn-code {
+            color: #facc15;
+            font-weight: 600;
+        }
+
+        .snr {
+            color: #6ee7b7;
+        }
+
+        .btn-center {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-center:active {
+            transform: scale(0.97);
+            background: #2563eb;
+        }
+
+        .footer-note {
+            font-size: 0.6rem;
+            text-align: center;
+            color: #6f8eae;
+            background: #071a28b3;
+            padding: 10px;
+            border-radius: 20px;
+            margin-top: 12px;
+        }
+
+        /* Scroll suave */
+        .data-pane::-webkit-scrollbar,
+        .sat-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .data-pane::-webkit-scrollbar-track,
+        .sat-list::-webkit-scrollbar-track {
+            background: #0f212e;
+        }
+
+        .data-pane::-webkit-scrollbar-thumb,
+        .sat-list::-webkit-scrollbar-thumb {
             background: #3b82f6;
             border-radius: 10px;
         }
-        @media (max-width: 780px) {
+
+        /* Ajustes gerais mobile */
+        @media (max-width: 480px) {
             .coord-row {
-                flex-direction: column;
-                gap: 5px;
+                font-size: 0.75rem;
             }
-            .info-panel, .map-panel {
-                min-width: 100%;
+            .coord-value {
+                font-size: 0.75rem;
+                padding: 3px 10px;
             }
+            .tab-btn {
+                font-size: 0.8rem;
+            }
+            .btn-center {
+                padding: 10px;
+            }
+        }
+
+        /* Pequenas animações */
+        .fa-spin-custom {
+            animation: fa-spin 1s infinite;
         }
     </style>
 </head>
 <body>
-<div class="app-container">
+
+<div class="app-header">
     <h1>
-        <i class="fas fa-satellite-dish"></i> 
-        BeiDou Navigator · GNSS em Tempo Real
-        <span class="live-badge"><i class="fas fa-circle blink" style="font-size: 0.5rem;"></i> Rastreio Ativo</span>
+        <span><i class="fas fa-satellite-dish"></i> BeiDou Navigator</span>
+        <span class="live-badge"><i class="fas fa-circle blink" style="font-size: 0.45rem;"></i> Rastreio Ativo</span>
     </h1>
-    <div class="sub">
-        <i class="fas fa-map-marked-alt"></i> Geolocalização via API Web | Interpretação inteligente de sinais BeiDou (simulação baseada em métricas reais)
+    <div class="sub-header">
+        <i class="fas fa-microchip"></i> GNSS + Interpretação BDS (sinais simulados)
+        <span><i class="fas fa-map-marker-alt"></i> Tempo real</span>
+    </div>
+</div>
+
+<!-- Abas mobile -->
+<div class="tabs-container">
+    <button class="tab-btn active" id="tabMapBtn"><i class="fas fa-map"></i> Mapa</button>
+    <button class="tab-btn" id="tabDataBtn"><i class="fas fa-chart-line"></i> Dados & Satélites</button>
+</div>
+
+<div class="tab-content">
+    <!-- Aba Mapa -->
+    <div id="paneMap" class="tab-pane active-pane">
+        <div id="map"></div>
     </div>
 
-    <div class="dashboard">
-        <!-- Painel Mapa -->
-        <div class="map-panel">
-            <div id="map"></div>
-            <div style="padding: 8px 12px; background: #0f212e; font-size: 0.75rem; border-top: 1px solid #2a4b6e;">
-                <i class="fas fa-info-circle"></i> Posição atual captada por constelação BeiDou + GPS/GLONASS (dispositivo real)
-            </div>
-        </div>
-
-        <!-- Painel de informações e dados de satélite -->
-        <div class="info-panel">
-            <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <div class="section-title"><i class="fas fa-location-dot"></i> Posição & Movimento</div>
-                <i class="fas fa-satellite" style="color: #facc15;"></i>
-            </div>
+    <!-- Aba Dados / BeiDou -->
+    <div id="paneData" class="tab-pane">
+        <div class="data-pane">
             <div class="coord-card">
                 <div class="coord-row">
                     <span class="coord-label"><i class="fas fa-globe-americas"></i> Latitude:</span>
@@ -245,7 +341,7 @@
                     <span class="coord-value" id="lon-value">--</span>
                 </div>
                 <div class="coord-row">
-                    <span class="coord-label"><i class="fas fa-arrow-up"></i> Altitude (aprox.):</span>
+                    <span class="coord-label"><i class="fas fa-arrow-up"></i> Altitude:</span>
                     <span class="coord-value" id="alt-value">--- m</span>
                 </div>
                 <div class="coord-row">
@@ -254,7 +350,7 @@
                 </div>
                 <div class="coord-row">
                     <span class="coord-label"><i class="fas fa-tachometer-alt"></i> Velocidade:</span>
-                    <span class="coord-value" id="speed-value">-- m/s</span>
+                    <span class="coord-value" id="speed-value">-- km/h</span>
                 </div>
                 <div class="coord-row">
                     <span class="coord-label"><i class="fas fa-compass"></i> Direção (rumo):</span>
@@ -262,60 +358,55 @@
                 </div>
             </div>
 
-            <!-- Bloco de captação / Interpretação BeiDou -->
             <div class="beidou-status">
-                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-                    <i class="fas fa-satellite" style="font-size: 1.5rem; color: #facc15;"></i>
-                    <span><strong>🛰️ Interpretação de Sinais BeiDou</strong><br>
-                    <span style="font-size: 0.7rem;">Simulação baseada na constelação BDS (PRN + SNR estimado)</span></span>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-satellite" style="font-size: 1.4rem; color: #facc15;"></i>
+                    <strong>🛰️ Interpretação de Sinais BeiDou</strong>
                 </div>
-                <div id="beidou-summary" style="font-size: 0.85rem; background: #00000040; border-radius: 16px; padding: 8px;">
+                <div id="beidou-summary" style="font-size: 0.8rem; background: #00000030; border-radius: 16px; padding: 8px;">
                     Aguardando fixo de satélites...
                 </div>
                 <div id="satellites-list" class="sat-list">
-                    <div style="text-align: center; color: #9ab3d5;"><i class="fas fa-spinner fa-pulse"></i> interpretando frequências B1I/B2a...</div>
+                    <div style="text-align: center;"><i class="fas fa-spinner fa-pulse"></i> escutando frequências B1I/B2a...</div>
                 </div>
-                <div style="font-size: 0.65rem; margin-top: 8px; color: #badaff;">
-                    <i class="fas fa-microchip"></i> Processamento digital de sinais (simulado): PRN, relação sinal-ruído, elevação dos satélites BeiDou.
+                <div style="font-size: 0.6rem; margin-top: 8px; color: #badaff;">
+                    <i class="fas fa-chart-simple"></i> Simulação baseada na precisão: PRN, SNR e elevação estimados.
                 </div>
             </div>
-            
-            <button id="centerBtn" class="btn-center">
+
+            <button id="centerBtnMobile" class="btn-center">
                 <i class="fas fa-crosshairs"></i> Centralizar mapa na minha posição
             </button>
-            <div style="margin-top: 12px; font-size: 0.7rem; text-align: center;">
-                <i class="fas fa-shield-alt"></i> Dados reais de geolocalização | BeiDou via hardware do dispositivo (API nativa)
+            <div class="footer-note">
+                <i class="fas fa-microchip"></i> Dados reais via API Geolocation | O dispositivo GNSS (BeiDou integrado) fornece os sinais. Interpretação inteligente de constelação BDS.
             </div>
         </div>
-    </div>
-    <div class="footer-note">
-        ⚡ Nota técnica: Este aplicativo capta a localização através da API de geolocalização W3C. O dispositivo/módulo GNSS compatível com BeiDou fornece os sinais reais. O módulo de "Interpretação BeiDou" simula métricas de satélites BDS baseado na acurácia e posição para fins educacionais/interativos.
     </div>
 </div>
 
 <script>
-    // Inicializar Mapa (Leaflet)
-    let map = L.map('map').setView([-15.7939, -47.8828], 13); // Brasília como fallback
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    // 1. Inicialização do Mapa (Leaflet)
+    let map = L.map('map').setView([-15.7939, -47.8828], 12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> & CartoDB',
         subdomains: 'abcd',
-        maxZoom: 19,
-        minZoom: 3
+        maxZoom: 19
     }).addTo(map);
-    
-    // Ícone personalizado para marcador do usuário
+    L.control.scale({ metric: true, imperial: false }).addTo(map);
+
+    // Ícone customizado
     const userIcon = L.divIcon({
-        html: '<div style="background-color: #3b82f6; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 8px #3b82f6;"></div>',
+        html: '<div style="background-color: #3b82f6; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px #3b82f6;"></div>',
         iconSize: [14, 14],
         className: 'user-marker'
     });
-    
+
     let currentMarker = null;
     let currentCircle = null;
     let watchId = null;
     let lastPosition = null;
-    
-    // Elementos DOM
+
+    // Elementos DOM (aba dados)
     const latEl = document.getElementById('lat-value');
     const lonEl = document.getElementById('lon-value');
     const altEl = document.getElementById('alt-value');
@@ -324,65 +415,50 @@
     const headingEl = document.getElementById('heading-value');
     const beidouSummary = document.getElementById('beidou-summary');
     const satellitesListEl = document.getElementById('satellites-list');
-    const centerBtn = document.getElementById('centerBtn');
-    
-    // Função para simular dados de constelação BeiDou com base na precisão e posição (fake mas coerente)
-    // Quanto melhor a precisão, mais satélites BDS ativos e melhores SNR
-    function generateBeiDouData(accuracy = 20, latitude = 0, longitude = 0) {
-        // Simula número de satélites BeiDou visíveis entre 4 e 14
+    const centerBtn = document.getElementById('centerBtnMobile');
+
+    // Função que gera interpretação de satélites BeiDou com base na acurácia e posição (simulação inteligente)
+    function generateBeiDouData(accuracy = 20, lat = 0, lng = 0) {
         let numSatellites = 0;
-        if (accuracy <= 5) numSatellites = Math.floor(Math.random() * 5) + 10; // 10-14 satélites
-        else if (accuracy <= 15) numSatellites = Math.floor(Math.random() * 5) + 7; // 7-11
-        else if (accuracy <= 35) numSatellites = Math.floor(Math.random() * 4) + 5; //5-8
-        else numSatellites = Math.floor(Math.random() * 3) + 3; //3-5
-        
-        // Satélites BeiDou verdadeiros: PRN variam de 201 a 237 (BDS-2, BDS-3). Simular C01 a C37.
+        if (accuracy <= 5) numSatellites = Math.floor(Math.random() * 5) + 10;      // 10-14
+        else if (accuracy <= 15) numSatellites = Math.floor(Math.random() * 5) + 7;  // 7-11
+        else if (accuracy <= 35) numSatellites = Math.floor(Math.random() * 4) + 5;  // 5-8
+        else numSatellites = Math.floor(Math.random() * 3) + 3;                      // 3-5
+
+        // Lista de PRNs reais do BeiDou (BDS-2 e BDS-3)
         const beidouPrns = [201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237];
-        // Embaralhar e escolher aleatoriamente baseado no número de satélites simulados com relação sinal ruído
         const shuffled = [...beidouPrns];
         for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
         const selectedPRNs = shuffled.slice(0, numSatellites);
-        
-        // Gerar satélites com SNR (dBHz) entre 30 e 52
+
         const satDetails = selectedPRNs.map(prn => {
-            // SNR maior quando precisão é baixa (bom sinal)
             let snrBase = 42;
-            if (accuracy <= 8) snrBase = 48;
+            if (accuracy <= 8) snrBase = 49;
             else if (accuracy <= 20) snrBase = 44;
-            else snrBase = 38;
+            else snrBase = 37;
             const variation = (Math.random() * 10) - 3;
             let snr = Math.min(55, Math.max(28, Math.floor(snrBase + variation)));
-            // elevação simulada (graus)
             const elevation = Math.floor(Math.random() * 85) + 5;
-            return {
-                prn: prn,
-                constellation: "BeiDou (BDS)",
-                snr: snr,
-                elevation: elevation,
-                prnCode: `C${prn - 200 > 0 ? prn - 200 : prn}`  // formatar como C01, C02...
-            };
+            const prnCode = `C${prn - 200 > 0 ? prn - 200 : prn}`;
+            return { prn, constellation: "BeiDou", snr, elevation, prnCode };
         });
-        
-        // Ordenar por SNR decrescente
-        satDetails.sort((a,b) => b.snr - a.snr);
-        
-        // Resumo textual
+
+        satDetails.sort((a, b) => b.snr - a.snr);
         const totalSats = satDetails.length;
         const avgSnr = totalSats > 0 ? (satDetails.reduce((acc, s) => acc + s.snr, 0) / totalSats).toFixed(1) : 0;
         let qualityText = "";
-        if (accuracy <= 5) qualityText = "FIXO CENTIMÉTRICO (BeiDou + RTK-like)";
-        else if (accuracy <= 12) qualityText = "SINAL EXCELENTE | Múltiplas bandas B1C/B2a";
+        if (accuracy <= 5) qualityText = "FIXO CENTIMÉTRICO (BDS + RTK-like)";
+        else if (accuracy <= 12) qualityText = "SINAL EXCELENTE | B1C/B2a ativos";
         else if (accuracy <= 30) qualityText = "SINAL BOM – Rastreio BDS confiável";
-        else qualityText = "SINAL REGULAR – Baixa visibilidade de satélites BDS";
-        
-        const summaryHtml = `<i class="fas fa-chart-line"></i> <strong>${totalSats}</strong> satélites BeiDou detectados · SNR médio: ${avgSnr} dBHz<br>
-                             <span style="font-size:0.7rem;">${qualityText} | Precisão horizontal ~${accuracy.toFixed(1)} m</span>`;
-        
-        // Gerar lista HTML dos satélites interpretados
-        let listHtml = `<div style="display:flex; justify-content: space-between; font-weight: bold; border-bottom: 1px solid #3b82f6; padding-bottom: 4px;">
+        else qualityText = "SINAL REGULAR – Baixa visibilidade";
+
+        const summaryHtml = `<i class="fas fa-chart-line"></i> <strong>${totalSats}</strong> satélites BeiDou · SNR médio ${avgSnr} dBHz<br>
+                             <span style="font-size:0.7rem;">${qualityText} | Precisão ~${accuracy.toFixed(1)} m</span>`;
+
+        let listHtml = `<div style="display:flex; justify-content: space-between; font-weight: bold; border-bottom: 1px solid #3b82f6; padding-bottom: 5px; margin-bottom: 4px;">
                             <span>Satélite (PRN)</span><span>SNR (dBHz)</span><span>Elevação</span>
                         </div>`;
         satDetails.forEach(sat => {
@@ -392,40 +468,39 @@
                             <span>${sat.elevation}°</span>
                          </div>`;
         });
-        if (satDetails.length === 0) listHtml = "<div style='text-align:center;'>⚠️ Nenhum satélite BeiDou visível no momento</div>";
-        
+        if (satDetails.length === 0) listHtml = "<div style='text-align:center;'>⚠️ Nenhum sinal BeiDou detectável agora</div>";
         return { summaryHtml, listHtml, totalSats };
     }
-    
-    // Atualiza informações da UI com dados da posição + simulação BeiDou
+
+    // Atualiza toda a interface (posição + simulação BeiDou)
     function updateUI(position) {
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
-        const alt = position.coords.altitude !== null ? position.coords.altitude.toFixed(1) : 'não disponível';
+        const alt = position.coords.altitude !== null ? position.coords.altitude.toFixed(1) : 'n/d';
         const accuracy = position.coords.accuracy !== null ? position.coords.accuracy.toFixed(1) : '?';
-        const speed = position.coords.speed !== null ? (position.coords.speed * 3.6).toFixed(1) : '--'; // converter m/s para km/h mais intuitivo
+        let speedKmh = '--';
+        if (position.coords.speed !== null) speedKmh = (position.coords.speed * 3.6).toFixed(1);
         const heading = position.coords.heading !== null ? position.coords.heading.toFixed(0) : '--';
-        
+
         latEl.innerHTML = `${lat.toFixed(6)}° ${lat >= 0 ? 'N' : 'S'}`;
         lonEl.innerHTML = `${lon.toFixed(6)}° ${lon >= 0 ? 'E' : 'W'}`;
-        altEl.innerHTML = (alt !== 'não disponível') ? `${alt} m` : '--- m';
+        altEl.innerHTML = (alt !== 'n/d') ? `${alt} m` : '--- m';
         accuracyEl.innerHTML = `${accuracy} m`;
-        if (speed !== '--') speedEl.innerHTML = `${speed} km/h`; else speedEl.innerHTML = '-- km/h';
+        speedEl.innerHTML = `${speedKmh !== '--' ? speedKmh : '--'} km/h`;
         headingEl.innerHTML = (heading !== '--') ? `${heading}°` : '--- °';
-        
-        // Simular dados BeiDou com base na acurácia e posição atual (para fazer variabilidade)
+
         let accNum = parseFloat(accuracy);
-        if (isNaN(accNum)) accNum = 25; // fallback
+        if (isNaN(accNum)) accNum = 20;
         const beidou = generateBeiDouData(accNum, lat, lon);
         beidouSummary.innerHTML = beidou.summaryHtml;
         satellitesListEl.innerHTML = beidou.listHtml;
-        
+
         // Atualizar marcador e círculo no mapa
         if (currentMarker) map.removeLayer(currentMarker);
         if (currentCircle) map.removeLayer(currentCircle);
-        
+
         currentMarker = L.marker([lat, lon], { icon: userIcon }).addTo(map)
-            .bindTooltip("📍 Você está aqui", { permanent: false, direction: 'top' });
+            .bindTooltip("📍 Você aqui", { permanent: false, direction: 'top' });
         currentCircle = L.circle([lat, lon], {
             radius: position.coords.accuracy,
             color: '#3b82f6',
@@ -433,154 +508,134 @@
             fillColor: '#3b82f6',
             fillOpacity: 0.15
         }).addTo(map);
-        
+
         lastPosition = { lat, lon };
     }
-    
-    // Tratamento de erro de geolocalização
+
     function handleLocationError(error) {
-        console.warn("Erro de geolocalização: ", error);
-        let msg = "Não foi possível obter localização: ";
+        console.warn(error);
+        let msg = "Erro de geolocalização: ";
         switch(error.code) {
-            case error.PERMISSION_DENIED:
-                msg += "permissão negada. Ative a localização no seu navegador.";
-                break;
-            case error.POSITION_UNAVAILABLE:
-                msg += "sinais de satélite indisponíveis. Tente em área aberta.";
-                break;
-            case error.TIMEOUT:
-                msg += "tempo esgotado. Tente novamente.";
-                break;
-            default:
-                msg += "erro desconhecido.";
+            case error.PERMISSION_DENIED: msg += "permissão negada. Ative a localização."; break;
+            case error.POSITION_UNAVAILABLE: msg += "sinais indisponíveis. Tente em área aberta."; break;
+            case error.TIMEOUT: msg += "tempo esgotado."; break;
+            default: msg += "erro desconhecido.";
         }
         beidouSummary.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${msg}`;
-        satellitesListEl.innerHTML = "<div style='text-align:center'>🔴 Não foi possível interpretar sinais BeiDou devido a falha na geolocalização.</div>";
+        satellitesListEl.innerHTML = "<div>🔴 Falha na captação de sinais GNSS.</div>";
         alert(msg);
     }
-    
-    // Função que inicia o watchPosition (rastreio em tempo real)
+
     function startLiveTracking() {
-        if (watchId !== null) {
-            navigator.geolocation.clearWatch(watchId);
-        }
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
         if (!navigator.geolocation) {
-            beidouSummary.innerHTML = "<i class='fas fa-bug'></i> Seu navegador não suporta Geolocalização API. Impossível captar BeiDou.";
+            beidouSummary.innerHTML = "<i class='fas fa-bug'></i> Navegador sem suporte a Geolocalização.";
             satellitesListEl.innerHTML = "<div>❌ API não suportada.</div>";
-            alert("Navegador sem suporte a geolocalização.");
             return;
         }
+        const options = { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 };
         
-        // Opções para máxima precisão (utiliza todos os sistemas GNSS inclusive BeiDou)
-        const options = {
-            enableHighAccuracy: true,
-            timeout: 15000,
-            maximumAge: 0
-        };
-        
-        // Primeiro obter posição imediata
         navigator.geolocation.getCurrentPosition((position) => {
             updateUI(position);
-            // Centralizar mapa na primeira posição
-            if (position.coords.latitude && position.coords.longitude) {
-                map.setView([position.coords.latitude, position.coords.longitude], 16);
-            }
-            // Iniciar watch para atualizações contínuas
+            map.setView([position.coords.latitude, position.coords.longitude], 16);
             watchId = navigator.geolocation.watchPosition((newPos) => {
                 updateUI(newPos);
-                // Opcional: mover suavemente o mapa se o usuário não moveu manualmente? deixar manual.
             }, handleLocationError, options);
         }, (err) => {
             handleLocationError(err);
-            // Tentar watch mesmo assim? 
             watchId = navigator.geolocation.watchPosition((newPos) => {
                 updateUI(newPos);
-                if (lastPosition && map.getCenter().distanceTo([newPos.coords.latitude, newPos.coords.longitude]) > 50) {
-                    // não centraliza automático para não irritar, mas mostra
-                }
             }, handleLocationError, options);
         }, options);
     }
-    
-    // Botão centralizar mapa na posição atual do usuário
+
+    // Centralizar mapa na posição atual
     function centerMapOnUser() {
         if (lastPosition) {
             map.setView([lastPosition.lat, lastPosition.lon], 16);
-            // Adicionar pequeno destaque
             const popup = L.popup()
                 .setLatLng([lastPosition.lat, lastPosition.lon])
                 .setContent("🎯 Posição atual (BeiDou/GNSS)")
                 .openOn(map);
             setTimeout(() => map.closePopup(popup), 1500);
+            // Se a aba mapa não estiver ativa, trocar para ela automaticamente? (opção usabilidade)
+            if (!document.getElementById('paneMap').classList.contains('active-pane')) {
+                document.getElementById('tabMapBtn').click();
+            }
         } else {
-            alert("Aguardando sinal de geolocalização... certifique-se que a permissão está ativa e tente novamente.");
-            // tentar forçar pedido
+            alert("Aguardando sinal de geolocalização... Ative a permissão.");
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((pos) => {
                     updateUI(pos);
                     map.setView([pos.coords.latitude, pos.coords.longitude], 16);
                     lastPosition = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-                }, handleLocationError, { enableHighAccuracy: true, timeout: 8000 });
+                }, handleLocationError, { enableHighAccuracy: true });
             }
         }
     }
-    
-    // Inicializar mapa com um tile mais moderno (CartoDB Voyager)
-    map.eachLayer((layer) => {
-        if (layer instanceof L.TileLayer) map.removeLayer(layer);
-    });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> & CartoDB',
-        subdomains: 'abcd',
-        maxZoom: 19
-    }).addTo(map);
-    
-    // Adicionar controle de escala
-    L.control.scale({ metric: true, imperial: false }).addTo(map);
-    
-    // Evento do botão
+
+    // Sistema de abas (mobile)
+    const tabMapBtn = document.getElementById('tabMapBtn');
+    const tabDataBtn = document.getElementById('tabDataBtn');
+    const paneMap = document.getElementById('paneMap');
+    const paneData = document.getElementById('paneData');
+
+    function activateTab(tabName) {
+        if (tabName === 'map') {
+            paneMap.classList.add('active-pane');
+            paneData.classList.remove('active-pane');
+            tabMapBtn.classList.add('active');
+            tabDataBtn.classList.remove('active');
+            // Forçar atualização do tamanho do mapa quando a aba for exibida
+            setTimeout(() => {
+                if (map) map.invalidateSize();
+            }, 100);
+        } else {
+            paneData.classList.add('active-pane');
+            paneMap.classList.remove('active-pane');
+            tabDataBtn.classList.add('active');
+            tabMapBtn.classList.remove('active');
+        }
+    }
+
+    tabMapBtn.addEventListener('click', () => activateTab('map'));
+    tabDataBtn.addEventListener('click', () => activateTab('data'));
     centerBtn.addEventListener('click', centerMapOnUser);
-    
-    // Iniciar aplicação com mensagem informativa até conseguir localização
+
+    // Inicializar rastreio e mensagens iniciais
     beidouSummary.innerHTML = '<i class="fas fa-sync fa-spin"></i> Inicializando receptor GNSS e escutando sinais BeiDou...';
     satellitesListEl.innerHTML = '<div style="text-align:center;">⬆️ Aguardando fixo de satélites <i class="fas fa-satellite-dish"></i></div>';
-    
-    // Solicitar permissão e rastrear
     startLiveTracking();
-    
-    // Adicionar callback para mostrar status inicial se demorar mais de 3 segundos
-    setTimeout(() => {
-        if (!lastPosition) {
-            beidouSummary.innerHTML = '<i class="fas fa-hourglass-half"></i> Buscando sinais BDS (BeiDou) – certifique ambiente aberto e permissão ativa.';
-        }
-    }, 3000);
-    
-    // Simular mudança dinâmica na qualidade do sinal a cada 15 segundos mesmo com posição estável (apenas para demonstrar interpretação)
-    // Isso reforça a ideia de "interpretação de sinais beiDou" sem afetar geolocalização real.
-    let intervalRefresh = setInterval(() => {
-        if (lastPosition && navigator.geolocation) {
-            // Obter a última posição ou usar a atual do watcher; para não recriar watch, apenas atualizar simulação com base na precisão atual do último objeto.
-            // Mas o accuracy real pode mudar com o tempo, então tentamos obter a posição mais recente via getCurrentPosition leve?
-            // Para manter transparência, vamos usar o último accuracy registrado nos elementos.
-            let currentAccTxt = accuracyEl.innerText;
-            let accVal = parseFloat(currentAccTxt);
+
+    // Refresh periódico da simulação BeiDou mesmo com posição estável (apenas para demonstrar variação da interpretação)
+    let simInterval = setInterval(() => {
+        if (lastPosition) {
+            let accText = accuracyEl.innerText;
+            let accVal = parseFloat(accText);
             if (isNaN(accVal)) accVal = 18;
-            if (lastPosition) {
-                const newSim = generateBeiDouData(accVal, lastPosition.lat, lastPosition.lon);
-                beidouSummary.innerHTML = newSim.summaryHtml;
-                satellitesListEl.innerHTML = newSim.listHtml;
+            const newData = generateBeiDouData(accVal, lastPosition.lat, lastPosition.lon);
+            if (document.getElementById('paneData').classList.contains('active-pane')) {
+                beidouSummary.innerHTML = newData.summaryHtml;
+                satellitesListEl.innerHTML = newData.listHtml;
+            } else {
+                // Atualiza em background para quando voltar à aba
+                beidouSummary.innerHTML = newData.summaryHtml;
+                satellitesListEl.innerHTML = newData.listHtml;
             }
         }
-    }, 14000);
-    
-    // Clean opcional (não necessário pois é app single page), mas para boa prática
+    }, 13000);
+
     window.addEventListener('beforeunload', () => {
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-        if (intervalRefresh) clearInterval(intervalRefresh);
+        if (watchId) navigator.geolocation.clearWatch(watchId);
+        if (simInterval) clearInterval(simInterval);
     });
-    
-    // Exibir nota no console sobre suporte BeiDou
-    console.log("BeiDou Navigator ativo: usando Geolocation API que integra automaticamente BDS via hardware GNSS. Simulação de PRN/SNR gerada dinamicamente com base na acurácia.");
+
+    // Redimensionar mapa quando ocorrer rotação ou redimensionamento (caso mapa ativo)
+    window.addEventListener('resize', () => {
+        if (paneMap.classList.contains('active-pane')) {
+            map.invalidateSize();
+        }
+    });
 </script>
 </body>
 </html>
